@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ProjectFlow — Performance Analysis Platform" />
+  <title>ProjectFlow — Performance Analysis</title>
+  <link rel="stylesheet" href="/index.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <div class="galaxy-container">
+    <div class="galaxy-core"></div>
+    <div class="galaxy-arms"></div>
+  </div>
+  <!-- LOGIN -->
+  <div class="login-container" id="loginPage">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo-icon"><span class="material-symbols-rounded">dashboard</span></div>
+        <h1>ProjectFlow</h1>
+        <p class="subtitle">Performance Analysis Platform</p>
+      </div>
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <div class="input-wrapper">
+            <span class="input-icon material-symbols-rounded">person</span>
+            <input type="text" id="loginUsername" placeholder="e.g. admin" required autofocus />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon material-symbols-rounded">lock</span>
+            <input type="password" id="loginPassword" placeholder="Enter password" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem" id="loginBtn">
+          <span class="material-symbols-rounded" style="font-size:1.1rem">login</span> Sign In
+        </button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="app-container" id="appContainer">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-logo">
+          <span class="material-symbols-rounded" style="font-size:1.3rem;vertical-align:middle;margin-right:0.3rem">dashboard</span>
+          ProjectFlow
+        </span>
+        <div class="board-selector" id="boardSelector">
+          <button class="board-selector-btn" id="boardSelectorBtn">
+            <span class="material-symbols-rounded" style="font-size:1.1rem">space_dashboard</span>
+            <span class="board-selector-name" id="boardSelectorName">General</span>
+            <span class="board-selector-arrow material-symbols-rounded">expand_more</span>
+          </button>
+          <div class="board-dropdown" id="boardDropdown">
+            <div class="board-dropdown-list" id="boardDropdownList"></div>
+            <div class="board-dropdown-divider"></div>
+            <button class="board-dropdown-action" id="newBoardBtn">
+              <span class="material-symbols-rounded">add_circle</span> New Project
+            </button>
+            <button class="board-dropdown-action" id="boardSettingsBtn">
+              <span class="material-symbols-rounded">settings</span> Project Settings
+            </button>
+          </div>
+        </div>
+        <nav class="topbar-nav">
+          <button class="active" data-view="projects" id="navProjects">
+            <span class="material-symbols-rounded">dashboard</span> Projects
+          </button>
+          <button data-view="board" id="navBoard">
+            <span class="material-symbols-rounded">view_kanban</span> Board
+          </button>
+          <button data-view="calendar" id="navCalendar">
+            <span class="material-symbols-rounded">calendar_month</span> Calendar
+          </button>
+          <button data-view="logs" id="navLogs">
+            <span class="material-symbols-rounded">history</span> Activity
+          </button>
+          <button data-view="reports" id="navReports">
+            <span class="material-symbols-rounded">analytics</span> Reports
+          </button>
+          <button data-view="git" id="navGit" style="display:none">
+            <span class="material-symbols-rounded">code</span> Git
+          </button>
+          <button data-view="admin" id="navAdmin" style="display:none">
+            <span class="material-symbols-rounded">admin_panel_settings</span> Admin
+          </button>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <!-- Global Search -->
+        <button class="topbar-icon-btn" id="globalSearchBtn" title="Search (/)">
+          <span class="material-symbols-rounded">search</span>
+        </button>
+        <!-- Notifications -->
+        <div class="notification-bell" id="notificationBell">
+          <button class="topbar-icon-btn" id="notifBellBtn">
+            <span class="material-symbols-rounded">notifications</span>
+            <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+          </button>
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-dropdown-header">
+              <h3>Notifications</h3>
+              <button class="notif-mark-all" id="notifMarkAll">Mark all read</button>
+            </div>
+            <div class="notif-dropdown-list" id="notifList"></div>
+          </div>
+        </div>
+        <div class="user-badge" id="userBadge">
+          <span class="avatar" id="userAvatar">A</span>
+          <span id="userName">User</span>
+          <span class="user-role-badge" id="userRoleBadge"></span>
+        </div>
+        <button class="btn-logout" id="logoutBtn">
+          <span class="material-symbols-rounded" style="font-size:1rem">logout</span> Sign Out
+        </button>
+      </div>
+    </header>
+
+    <!-- PROJECTS VIEW (PORTFOLIO DASHBOARD) -->
+    <main class="projects-view active" id="projectsView">
+      <div class="view-header">
+        <div class="view-header-left">
+          <h2>Project Portfolio Dashboard</h2>
+          <span class="board-ai-badge" style="background: rgba(var(--accent-emerald-rgb), 0.15); color: var(--accent-emerald)"><span class="material-symbols-rounded" style="font-size:1.1rem">folder</span> Active Projects</span>
+        </div>
+        <div class="view-header-right">
+          <div class="search-bar"><span class="material-symbols-rounded search-icon">search</span><input type="text" id="projectSearchInput" placeholder="Search projects..." /></div>
+          <select id="projectDivisionFilter" class="filter-select">
+            <option value="">All Divisions</option>
+            <option value="erp">ERP</option>
+            <option value="infrastructure">Infrastructure</option>
+            <option value="application">Application Development</option>
+            <option value="ai">AI</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="createProjectBtn"><span class="material-symbols-rounded" style="font-size:1rem">add</span> New Project</button>
+        </div>
+      </div>
+      
+      <!-- Stats / Summary Cards -->
+      <div class="stats-bar" style="margin-bottom: 1.5rem;">
+        <div class="stat-card"><span class="stat-icon material-symbols-rounded" style="color: var(--accent-indigo)">folder</span><div class="stat-info"><span class="stat-value" id="statsTotalProjects">0</span><span class="stat-label">Total Projects</span></div></div>
+        <div class="stat-card"><span class="stat-icon material-symbols-rounded" style="color: var(--accent-emerald)">insights</span><div class="stat-info"><span class="stat-value" id="statsAvgProgress">0%</span><span class="stat-label">Avg. Progress</span></div></div>
+        <div class="stat-card stat-overdue"><span class="stat-icon material-symbols-rounded">warning</span><div class="stat-info"><span class="stat-value" id="statsDelayedProjects">0</span><span class="stat-label">Delayed Projects</span></div></div>
+      </div>
+
+      <!-- Project Cards Grid -->
+      <div class="projects-grid" id="projectsGrid"></div>
+    </main>
+
+    <!-- PROJECT DETAIL VIEW (PROGRESS PAGE) -->
+    <main class="project-detail-view" id="projectDetailView" style="padding:1.5rem; max-width:1400px; margin:0 auto;">
+      <div class="view-header" style="margin-bottom: 2rem;">
+        <div class="view-header-left" style="display:flex; align-items:center;">
+          <button class="btn btn-secondary btn-sm" onclick="backToProjects()" style="display:flex; align-items:center; gap:0.25rem;"><span class="material-symbols-rounded" style="font-size:1.2rem">arrow_back</span> Back</button>
+          <h2 id="pdName" style="margin-left:1.5rem; margin-top:0; margin-bottom:0; font-size:1.75rem; font-weight:800; letter-spacing:-0.03em;">Project Progress Details</h2>
+        </div>
+        <div class="view-header-right">
+          <button class="btn btn-primary btn-sm" id="pdOpenBoardBtn" style="display:flex; align-items:center; gap:0.25rem;"><span class="material-symbols-rounded" style="font-size:1.2rem">view_kanban</span> Open Board</button>
+        </div>
+      </div>
+      
+      <!-- Content Grid -->
+      <div class="project-detail-grid" style="display:grid; grid-template-columns: 360px 1fr; gap:2rem;">
+        <!-- Left Sidebar: Basic Info & Circular Progress -->
+        <div class="pd-panel pd-left-panel" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:2rem; display:flex; flex-direction:column; gap:2rem; box-shadow:var(--shadow-lg); backdrop-filter:blur(20px);">
+          <div style="text-align:center;">
+            <div class="progress-ring-container" style="position:relative; width:160px; height:160px; margin:0 auto 1.5rem;">
+              <svg width="160" height="160">
+                <circle cx="80" cy="80" r="70" stroke="rgba(255,255,255,0.03)" stroke-width="12" fill="transparent" />
+                <circle id="pdProgressCircle" cx="80" cy="80" r="70" stroke="var(--accent-indigo)" stroke-width="12" fill="transparent" stroke-dasharray="439.82" stroke-dashoffset="439.82" style="transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1); transform: rotate(-90deg); transform-origin: 50% 50%;" />
+              </svg>
+              <div id="pdProgressPercent" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:2rem; font-weight:800; color:var(--text-primary); letter-spacing:-0.02em;">0%</div>
+            </div>
+            <h3 id="pdTitle" style="margin:0; font-size:1.4rem; font-weight:800; color:var(--text-primary); line-height:1.2;">Project Title</h3>
+            <span id="pdDivision" class="project-division-tag" style="margin-top:0.75rem; display:inline-block;">ERP</span>
+          </div>
+          
+          <hr style="border:0; border-top:1px solid var(--border-subtle); margin:0;" />
+          
+          <div style="display:flex; flex-direction:column; gap:1rem; font-size:0.9rem;">
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted)">Planned Start:</span> <span id="pdStart" style="color:var(--text-primary); font-weight:600;">—</span></div>
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted)">Planned End:</span> <span id="pdEnd" style="color:var(--text-primary); font-weight:600;">—</span></div>
+            <div id="pdExtendedRow" style="display:none; justify-content:space-between;"><span style="color:var(--accent-rose)">Extended End:</span> <span id="pdExtended" style="color:var(--accent-rose); font-weight:600;">—</span></div>
+            <div id="pdDelayRow" style="display:none; flex-direction:column; gap:0.25rem;"><span style="color:var(--accent-rose)">Delay Reason:</span> <span id="pdDelayReason" class="project-delay-badge" style="display:inline-block; font-size:0.8rem; margin-top:0.25rem;">—</span></div>
+            <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted)">Project Type:</span> <span id="pdType" style="color:var(--text-primary); text-transform:capitalize; font-weight:600;">—</span></div>
+          </div>
+        </div>
+        
+        <!-- Right Main Panel -->
+        <div class="pd-right-container" style="display:flex; flex-direction:column; gap:2rem;">
+          <!-- Description & Details -->
+          <div class="pd-panel" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:2rem; box-shadow:var(--shadow-lg); backdrop-filter:blur(20px);">
+            <h3 style="margin-top:0; font-size:1.2rem; font-weight:700; color:var(--text-primary); margin-bottom:1rem;">Project Description</h3>
+            <p id="pdDescription" style="color:var(--text-secondary); line-height:1.6; margin:0; font-size:0.95rem;">—</p>
+          </div>
+          
+          <!-- Task Status Counters -->
+          <div class="pd-panel" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:2rem; box-shadow:var(--shadow-lg); backdrop-filter:blur(20px);">
+            <h3 style="margin-top:0; font-size:1.2rem; font-weight:700; color:var(--text-primary); margin-bottom:1.5rem;">Tasks Status Breakdown</h3>
+            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:1.25rem;">
+              <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border-subtle); border-radius:12px; padding:1.25rem; text-align:center; box-shadow:var(--shadow-sm);">
+                <div style="font-size:2rem; font-weight:800; color:var(--accent-indigo)" id="pdTodoCount">0</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-top:0.25rem;">To Do</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border-subtle); border-radius:12px; padding:1.25rem; text-align:center; box-shadow:var(--shadow-sm);">
+                <div style="font-size:2rem; font-weight:800; color:var(--accent-amber)" id="pdProgressCount">0</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-top:0.25rem;">In Progress</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border-subtle); border-radius:12px; padding:1.25rem; text-align:center; box-shadow:var(--shadow-sm);">
+                <div style="font-size:2rem; font-weight:800; color:var(--accent-emerald)" id="pdDoneCount">0</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-top:0.25rem;">Completed</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border-subtle); border-radius:12px; padding:1.25rem; text-align:center; box-shadow:var(--shadow-sm);">
+                <div style="font-size:2rem; font-weight:800; color:var(--accent-rose)" id="pdOverdueCount">0</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-top:0.25rem;">Overdue</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Task Timeline Gantt Chart -->
+          <div class="pd-panel" id="pdTaskTimelinePanel" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:2rem; box-shadow:var(--shadow-lg); backdrop-filter:blur(20px); display:none;">
+            <h3 style="margin-top:0; font-size:1.2rem; font-weight:700; color:var(--text-primary); margin-bottom:1.5rem;">Task Timeline (Gantt Chart)</h3>
+            <div id="pdTaskTimelineChart" style="height:300px; width:100%;"></div>
+          </div>
+
+          <!-- Git tags / Version releases history -->
+          <div class="pd-panel" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:2rem; box-shadow:var(--shadow-lg); backdrop-filter:blur(20px);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+              <h3 style="margin:0; font-size:1.2rem; font-weight:700; color:var(--text-primary);">Git Version Control Releases</h3>
+              <span id="pdGitStatus" style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; padding:0.25rem 0.5rem; background:rgba(255,255,255,0.03); border-radius:4px;">Not Configured</span>
+            </div>
+            <div id="pdTagsList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:0.75rem; padding-right:0.5rem;">
+              <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">No git repository configuration found for this project.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOARD VIEW -->
+    <main class="board-view" id="boardView">
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-card"><span class="stat-icon material-symbols-rounded">assignment</span><div class="stat-info"><span class="stat-value" id="statTotal">0</span><span class="stat-label">Total</span></div></div>
+        <div class="stat-card stat-todo"><span class="stat-icon material-symbols-rounded">radio_button_unchecked</span><div class="stat-info"><span class="stat-value" id="statTodo">0</span><span class="stat-label">To Do</span></div></div>
+        <div class="stat-card stat-progress"><span class="stat-icon material-symbols-rounded">pending</span><div class="stat-info"><span class="stat-value" id="statProgress">0</span><span class="stat-label">In Progress</span></div></div>
+        <div class="stat-card stat-done"><span class="stat-icon material-symbols-rounded">check_circle</span><div class="stat-info"><span class="stat-value" id="statDone">0</span><span class="stat-label">Done</span></div></div>
+        <div class="stat-card stat-overdue" id="statOverdueCard" style="display:none"><span class="stat-icon material-symbols-rounded">warning</span><div class="stat-info"><span class="stat-value" id="statOverdue">0</span><span class="stat-label">Overdue</span></div></div>
+        <div class="stat-card stat-high" id="statHighCard" style="display:none"><span class="stat-icon material-symbols-rounded">priority_high</span><div class="stat-info"><span class="stat-value" id="statHigh">0</span><span class="stat-label">High Priority</span></div></div>
+      </div>
+      <div class="view-header">
+        <div class="view-header-left">
+          <h2>Kanban Board</h2>
+          <span class="board-ai-badge" id="boardAiBadge" style="display:none"><span class="material-symbols-rounded">smart_toy</span> AI Reports</span>
+        </div>
+        <div class="view-header-right">
+          <div class="search-bar" id="searchBar"><span class="material-symbols-rounded search-icon">search</span><input type="text" id="searchInput" placeholder="Search tasks..." /></div>
+          <div class="filter-group">
+            <select id="filterPriority" class="filter-select"><option value="">All Priorities</option><option value="critical">🔴 Critical</option><option value="high">🟠 High</option><option value="medium">🟡 Medium</option><option value="low">🟢 Low</option></select>
+            <select id="filterAssignee" class="filter-select"><option value="">All Assignees</option></select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addTaskBtn"><span class="material-symbols-rounded" style="font-size:1rem">add</span> New Task</button>
+        </div>
+      </div>
+      <div class="board" id="board">
+        <div class="column" data-status="todo" id="colTodo"><div class="column-header"><div class="col-title-group"><span class="col-dot todo"></span><span class="col-title">To Do</span></div><span class="col-count" id="countTodo">0</span></div><div class="column-body" id="bodyTodo"></div></div>
+        <div class="column" data-status="in_progress" id="colProgress"><div class="column-header"><div class="col-title-group"><span class="col-dot in_progress"></span><span class="col-title">In Progress</span></div><span class="col-count" id="countProgress">0</span></div><div class="column-body" id="bodyProgress"></div></div>
+        <div class="column" data-status="done" id="colDone"><div class="column-header"><div class="col-title-group"><span class="col-dot done"></span><span class="col-title">Done</span></div><span class="col-count" id="countDone">0</span></div><div class="column-body" id="bodyDone"></div></div>
+      </div>
+    </main>
+
+    <!-- LOGS VIEW -->
+    <section class="logs-view" id="logsView">
+      <div class="view-header">
+        <div class="view-header-left">
+          <h2>Activity Logs</h2>
+        </div>
+        <div class="view-header-right">
+          <div class="search-bar" style="margin-right: 0.5rem;"><span class="material-symbols-rounded search-icon">search</span><input type="text" id="logSearchInput" placeholder="Search logs..." /></div>
+          <select id="logUserFilter" class="filter-select" style="margin-right: 0.5rem;"><option value="">All Users</option></select>
+          <select id="logActionFilter" class="filter-select"><option value="">All Actions</option><option value="created">Created</option><option value="status">Status Changes</option><option value="note">Notes</option><option value="report">Reports</option></select>
+        </div>
+      </div>
+      <div class="logs-list-container" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; max-height: 700px; overflow-y: auto;">
+        <div class="logs-list" id="logsList"></div>
+      </div>
+    </section>
+
+    <!-- REPORTS VIEW -->
+    <section class="reports-view" id="reportsView">
+      <div class="view-header">
+        <div class="view-header-left">
+          <h2>Daily Reports</h2>
+          <span class="reports-kpi-badge" id="reportsKpiBadge">Archive</span>
+        </div>
+        <div class="view-header-right">
+          <button class="btn btn-secondary btn-sm" id="exportCsvBtn"><span class="material-symbols-rounded" style="font-size:1rem">download</span> CSV</button>
+          <button class="btn btn-secondary btn-sm" id="exportPdfBtn"><span class="material-symbols-rounded" style="font-size:1rem">picture_as_pdf</span> PDF</button>
+          <button class="btn btn-primary btn-sm" id="generateReportBtn"><span class="material-symbols-rounded" style="font-size:1rem">bolt</span> Generate AI Report</button>
+        </div>
+      </div>
+
+      <!-- KPI Metrics Row for Reports -->
+      <div class="reports-metrics-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="reports-metric-card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-md); display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 2px 10px rgba(0,0,0,0.25);">
+          <span class="material-symbols-rounded" style="color:var(--accent-indigo); font-size: 1.5rem;">description</span>
+          <div>
+            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Total Reports</div>
+            <div id="reportsCountVal" style="font-size: 1.2rem; font-weight: 700; font-family: var(--font-display);">0</div>
+          </div>
+        </div>
+        <div class="reports-metric-card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-md); display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 2px 10px rgba(0,0,0,0.25);">
+          <span class="material-symbols-rounded" style="color:var(--accent-emerald); font-size: 1.5rem;">task_alt</span>
+          <div>
+            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Completions Today</div>
+            <div id="reportsCompletedVal" style="font-size: 1.2rem; font-weight: 700; font-family: var(--font-display);">0</div>
+          </div>
+        </div>
+        <div class="reports-metric-card" style="background: var(--bg-card); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: var(--radius-md); display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 2px 10px rgba(0,0,0,0.25);">
+          <span class="material-symbols-rounded" style="color:var(--accent-amber); font-size: 1.5rem;">pending</span>
+          <div>
+            <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Tasks In Progress</div>
+            <div id="reportsInProgressVal" style="font-size: 1.2rem; font-weight: 700; font-family: var(--font-display);">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured Daily Report -->
+      <div class="daily-report" id="dailyReport">
+        <div class="daily-report-header" id="dailyReportHeader"></div>
+        <div class="daily-report-sections" id="dailyReportSections"></div>
+      </div>
+      <div class="reports-split">
+        <div class="reports-sidebar"><h3>AI Reports Archive</h3><div class="reports-list" id="reportsList"></div></div>
+        <div class="reports-content">
+          <div style="text-align: right; margin-bottom: 1rem;">
+            <button id="downloadPdfBtn" class="btn btn-primary" style="display:none;"><span class="material-symbols-rounded">picture_as_pdf</span> Download TTDI PDF</button>
+          </div>
+          <div class="report-rendered" id="reportContent"><div class="empty-state"><span class="material-symbols-rounded empty-icon">analytics</span><p>Select a report to view</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <section class="admin-view" id="adminView">
+      <div class="view-header">
+        <h2>Admin Dashboard</h2>
+        <div class="view-header-right">
+          <button id="adminCustomizeBtn" class="btn btn-secondary btn-sm" style="display: flex; align-items: center; gap: 0.4rem;">
+            <span class="material-symbols-rounded" style="font-size:1.1rem">tune</span> Customize Dashboard
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Customization Panel -->
+      <div class="admin-customize-panel" id="adminCustomizePanel" style="display: none;">
+        <div class="customize-grid">
+          <div class="customize-col">
+            <h4><span class="material-symbols-rounded">palette</span> Theme & Accent</h4>
+            <div class="customize-options">
+              <button class="accent-preset active" data-accent="indigo" style="--preset-color: #6366f1">Indigo</button>
+              <button class="accent-preset" data-accent="emerald" style="--preset-color: #10b981">Emerald</button>
+              <button class="accent-preset" data-accent="rose" style="--preset-color: #f43f5e">Rose</button>
+              <button class="accent-preset" data-accent="amber" style="--preset-color: #f59e0b">Amber</button>
+            </div>
+          </div>
+          
+          <div class="customize-col">
+            <h4><span class="material-symbols-rounded">layers</span> Layout Style</h4>
+            <div class="customize-options">
+              <button class="layout-preset active" data-layout="glass">Obsidian Glass</button>
+              <button class="layout-preset" data-layout="flat">Minimal Slate</button>
+              <button class="layout-preset" data-layout="neon">Cyber Neon</button>
+            </div>
+          </div>
+
+          <div class="customize-col">
+            <h4><span class="material-symbols-rounded">visibility</span> Visible Widgets</h4>
+            <div class="widget-toggles">
+              <label class="toggle-control"><input type="checkbox" id="toggleWidgetApprovals" checked> Pending Approvals</label>
+              <label class="toggle-control"><input type="checkbox" id="toggleWidgetVerification" checked> Pending Verification</label>
+              <label class="toggle-control"><input type="checkbox" id="toggleWidgetOverdue" checked> Overdue Tasks</label>
+              <label class="toggle-control"><input type="checkbox" id="toggleWidgetCompletions" checked> Today's Completions</label>
+              <label class="toggle-control"><input type="checkbox" id="toggleWidgetScore" checked> Team Score</label>
+            </div>
+          </div>
+
+          <div class="customize-col">
+            <h4><span class="material-symbols-rounded">density_medium</span> Density</h4>
+            <div class="customize-options">
+              <button class="density-preset active" data-density="comfortable">Comfortable</button>
+              <button class="density-preset" data-density="compact">Compact</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Widgets -->
+      <div class="admin-widgets" id="adminWidgets">
+        <div class="admin-widget" id="widgetPendingApprovals"><div class="widget-header"><span class="material-symbols-rounded">pending_actions</span><h3>Pending Approvals</h3></div><div class="widget-value" id="widgetPendingApprovalsVal">0</div></div>
+        <div class="admin-widget" id="widgetPendingVerification"><div class="widget-header"><span class="material-symbols-rounded">verified</span><h3>Pending Verification</h3></div><div class="widget-value" id="widgetPendingVerificationVal">0</div></div>
+        <div class="admin-widget widget-danger" id="widgetOverdueTasks"><div class="widget-header"><span class="material-symbols-rounded">warning</span><h3>Overdue Tasks</h3></div><div class="widget-value" id="widgetOverdueVal">0</div></div>
+        <div class="admin-widget widget-success" id="widgetTodayCompletions"><div class="widget-header"><span class="material-symbols-rounded">task_alt</span><h3>Today's Completions</h3></div><div class="widget-value" id="widgetTodayVal">0</div></div>
+        <div class="admin-widget widget-info" id="widgetTeamScore"><div class="widget-header"><span class="material-symbols-rounded">groups</span><h3>Team Score</h3></div><div class="widget-value" id="widgetTeamScoreVal">—</div></div>
+      </div>
+
+      <!-- Division Reviewers Section -->
+      <div class="admin-section" id="divisionReviewersSection">
+        <h3><span class="material-symbols-rounded">group_add</span> Division Reviewers Management</h3>
+        <p class="form-hint" style="margin-bottom:1rem">Select which users will review monthly reports for each of the 4 divisions (ERP, Infrastructure, App Dev, AI).</p>
+        <div class="division-reviewers-panel" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1.25rem; margin-bottom: 1.5rem;">
+          <div class="division-card" data-div="erp" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1rem;">
+            <h4>ERP Division</h4>
+            <div class="reviewer-select-wrapper" style="margin: 0.5rem 0;">
+              <select class="reviewer-user-select filter-select" style="width:100%; margin-bottom: 0.5rem;"><option value="">Assign Reviewer...</option></select>
+              <button class="btn btn-secondary btn-sm add-reviewer-btn" style="width:100%" data-div="erp">Add Reviewer</button>
+            </div>
+            <div class="assigned-reviewers-list" data-div="erp" style="margin-top:0.75rem; font-size:0.85rem;"></div>
+          </div>
+          <div class="division-card" data-div="infrastructure" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1rem;">
+            <h4>Infrastructure</h4>
+            <div class="reviewer-select-wrapper" style="margin: 0.5rem 0;">
+              <select class="reviewer-user-select filter-select" style="width:100%; margin-bottom: 0.5rem;"><option value="">Assign Reviewer...</option></select>
+              <button class="btn btn-secondary btn-sm add-reviewer-btn" style="width:100%" data-div="infrastructure">Add Reviewer</button>
+            </div>
+            <div class="assigned-reviewers-list" data-div="infrastructure" style="margin-top:0.75rem; font-size:0.85rem;"></div>
+          </div>
+          <div class="division-card" data-div="application" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1rem;">
+            <h4>App Development</h4>
+            <div class="reviewer-select-wrapper" style="margin: 0.5rem 0;">
+              <select class="reviewer-user-select filter-select" style="width:100%; margin-bottom: 0.5rem;"><option value="">Assign Reviewer...</option></select>
+              <button class="btn btn-secondary btn-sm add-reviewer-btn" style="width:100%" data-div="application">Add Reviewer</button>
+            </div>
+            <div class="assigned-reviewers-list" data-div="application" style="margin-top:0.75rem; font-size:0.85rem;"></div>
+          </div>
+          <div class="division-card" data-div="ai" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1rem;">
+            <h4>AI</h4>
+            <div class="reviewer-select-wrapper" style="margin: 0.5rem 0;">
+              <select class="reviewer-user-select filter-select" style="width:100%; margin-bottom: 0.5rem;"><option value="">Assign Reviewer...</option></select>
+              <button class="btn btn-secondary btn-sm add-reviewer-btn" style="width:100%" data-div="ai">Add Reviewer</button>
+            </div>
+            <div class="assigned-reviewers-list" data-div="ai" style="margin-top:0.75rem; font-size:0.85rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Reports Review Section -->
+      <div class="admin-section" id="monthlyReportsAdminSection">
+        <h3><span class="material-symbols-rounded">rate_review</span> Monthly Performance Reviews</h3>
+        <p class="form-hint" style="margin-bottom:1rem">Compile, read, and sign off on monthly performance reviews for users across all projects.</p>
+        <div class="monthly-reports-controls" style="display:flex; gap:1.25rem; margin-bottom:1.25rem; align-items:flex-end; flex-wrap:wrap;">
+          <div>
+            <label style="font-size:0.8rem; display:block; margin-bottom:0.25rem; font-weight:600; color:var(--text-secondary);">Report Type</label>
+            <select id="reportTypeSelect" class="filter-select" style="min-width:180px;">
+              <option value="monthly">Monthly Review</option>
+              <option value="yearly">Yearly (Financial Year)</option>
+              <option value="custom">Custom Date Range</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; display:block; margin-bottom:0.25rem; font-weight:600; color:var(--text-secondary);">User</label>
+            <select id="monthlyReportUserSelect" class="filter-select" style="min-width:180px;"><option value="">Select User...</option></select>
+          </div>
+          
+          <!-- Monthly Inputs -->
+          <div id="reportMonthInputGroup">
+            <label style="font-size:0.8rem; display:block; margin-bottom:0.25rem; font-weight:600; color:var(--text-secondary);">Month</label>
+            <input type="month" id="monthlyReportMonthInput" class="timeline-date-input" style="height:38px; padding:0.5rem; width:160px;" />
+          </div>
+          
+          <!-- Yearly (Financial Year) Inputs -->
+          <div id="reportYearlyInputGroup" style="display:none;">
+            <label style="font-size:0.8rem; display:block; margin-bottom:0.25rem; font-weight:600; color:var(--text-secondary);">Financial Year</label>
+            <select id="reportFinancialYearSelect" class="filter-select" style="min-width:150px;">
+              <option value="2026">FY 2026 - 2027</option>
+              <option value="2025">FY 2025 - 2026</option>
+              <option value="2024">FY 2024 - 2025</option>
+              <option value="2023">FY 2023 - 2024</option>
+            </select>
+          </div>
+          
+          <!-- Custom Inputs -->
+          <div id="reportCustomInputGroup" style="display:none; gap:0.5rem;">
+            <div style="display:inline-block;">
+              <label style="font-size:0.8rem; display:block; margin-bottom:0.25rem; font-weight:600; color:var(--text-secondary);">Start Date</label>
+              <input type="date" id="reportStartDateInput" class="timeline-date-input" style="height:38px; padding:0.5rem; width:150px;" />
+            </div>
+            <div style="display:inline-block; margin-left:0.5rem;">
+              <label style="font-size:0.8rem; display:block; margin-bottom:0.25rem; font-weight:600; color:var(--text-secondary);">End Date</label>
+              <input type="date" id="reportEndDateInput" class="timeline-date-input" style="height:38px; padding:0.5rem; width:150px;" />
+            </div>
+          </div>
+          
+          <button class="btn btn-primary" id="btnGenerateMonthlyReport" style="height:38px;"><span class="material-symbols-rounded" style="font-size:1rem">bolt</span> Compile Report</button>
+        </div>
+        
+        <div class="monthly-reports-list-wrapper" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:1rem; max-height:400px; overflow-y:auto;">
+          <div class="monthly-reports-list" id="monthlyReportsList">
+            <p style="color:var(--text-color-subtle); text-align:center; padding:1rem;">No monthly reports compiled yet.</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Monthly Report Review Modal -->
+      <div class="modal-overlay" id="monthlyReportReviewModal">
+        <div class="modal modal-wide" style="max-height: 90vh; overflow-y: auto;">
+          <h2>Performance Review Detail</h2>
+          <div class="monthly-report-content-md" id="monthlyReportContentMd" style="background: rgba(0,0,0,0.2); border-radius:8px; padding:1.5rem; margin:1rem 0; max-height: 450px; overflow-y:auto; border:1px solid var(--border-subtle)"></div>
+          <form id="monthlyReportReviewForm">
+            <input type="hidden" id="reviewReportId" />
+            <div class="form-group">
+              <label for="reviewReportComments">Admin Review Comments</label>
+              <textarea id="reviewReportComments" rows="4" placeholder="Write feedback, recommendations, or sign-off notes..."></textarea>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" id="btnCloseMonthlyReviewModal">Close</button>
+              <button type="submit" class="btn btn-primary">Mark as Reviewed & Sign Off</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Board Approval Queue -->
+      <div class="admin-section" id="approvalQueueSection">
+        <h3><span class="material-symbols-rounded">approval</span> Project Approval Queue</h3>
+        <div class="approval-queue" id="approvalQueue"></div>
+      </div>
+
+      <!-- Tasks Pending Verification -->
+      <div class="admin-section">
+        <h3><span class="material-symbols-rounded">verified</span> Tasks Pending Verification</h3>
+        <div class="verification-queue" id="verificationQueue"></div>
+      </div>
+
+      <!-- Performance Analysis -->
+      <div class="admin-section">
+        <h3><span class="material-symbols-rounded">monitoring</span> Performance Analysis</h3>
+        <div class="perf-controls">
+          <div class="perf-user-select">
+            <label>Users</label>
+            <div class="custom-select-wrapper" id="perfUserSelectWrapper">
+              <div class="custom-select-trigger" id="perfUserSelectTrigger">
+                <span id="perfUserSelectLabel">All Users</span>
+                <span class="material-symbols-rounded">expand_more</span>
+              </div>
+              <div class="custom-select-dropdown" id="perfUserSelectDropdown"></div>
+            </div>
+          </div>
+          <div class="perf-date-range">
+            <label>Period</label>
+            <div class="date-presets">
+              <button class="date-preset active" data-range="7">Last 7 Days</button>
+              <button class="date-preset" data-range="30">Last 30 Days</button>
+              <button class="date-preset" data-range="90">This Quarter</button>
+              <button class="date-preset" data-range="custom">Custom</button>
+            </div>
+            <div class="custom-dates" id="customDates" style="display:none">
+              <input type="date" id="perfFromDate" /> <span>to</span> <input type="date" id="perfToDate" />
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-end; padding-bottom: 2px;">
+            <button id="generatePerfReportBtn" class="btn btn-primary"><span class="material-symbols-rounded">auto_awesome</span> Generate AI PDF Report</button>
+          </div>
+        </div>
+        <div class="perf-summary" id="perfSummary"></div>
+        <div class="perf-charts">
+          <div class="chart-container"><div id="priorityChart" style="width:100%;height:300px"></div></div>
+        </div>
+      </div>
+
+      <!-- High-Impact Tasks -->
+      <div class="admin-section">
+        <h3><span class="material-symbols-rounded">star</span> High-Impact Completed Tasks</h3>
+        <div class="high-impact-list" id="highImpactList"></div>
+      </div>
+
+      <!-- Project Timeline -->
+      <div class="admin-section">
+        <h3><span class="material-symbols-rounded">timeline</span> Project Timeline</h3>
+        <div class="timeline-controls" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
+          <div class="timeline-custom-range" style="display: flex; align-items: center; gap: 0.6rem;">
+            <span class="timeline-range-label">From</span>
+            <input type="date" id="timelineFromDate" class="timeline-date-input">
+            <span class="timeline-range-label">To</span>
+            <input type="date" id="timelineToDate" class="timeline-date-input">
+          </div>
+          <div class="timeline-zoom">
+            <button class="timeline-zoom-btn active" data-zoom="month">Month</button>
+            <button class="timeline-zoom-btn" data-zoom="week">Week</button>
+          </div>
+        </div>
+        <div id="timelineChart" style="width:100%;height:400px"></div>
+      </div>
+
+      <!-- Workload Distribution -->
+      <div class="admin-section">
+        <h3><span class="material-symbols-rounded">group_work</span> Workload Distribution</h3>
+        <div id="workloadChart" style="width:100%;height:300px"></div>
+      </div>
+
+      <!-- Team Directory -->
+      <div class="admin-section" id="teamDirectorySection">
+        <h3><span class="material-symbols-rounded">groups</span> Team Directory</h3>
+        <div id="teamDirectoryGrid" class="team-grid"></div>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="admin-section">
+        <h3><span class="material-symbols-rounded">shield</span> Audit Log</h3>
+        <div class="audit-filters">
+          <select id="auditTypeFilter" class="filter-select"><option value="">All Events</option><option value="board_created">Board Created</option><option value="board_approved">Board Approved</option><option value="board_rejected">Board Rejected</option><option value="task_verified">Task Verified</option><option value="task_sent_back">Task Sent Back</option><option value="verifier_assigned">Verifier Assigned</option></select>
+          <select id="auditUserFilter" class="filter-select"><option value="">All Users</option></select>
+        </div>
+        <div class="audit-log-list" id="auditLogList"></div>
+      </div>
+    </section>
+
+    <!-- GIT DASHBOARD VIEW -->
+    <section class="git-view" id="gitView">
+      <div class="view-header">
+        <div class="view-header-left">
+          <h2><span class="material-symbols-rounded" style="font-size:1.3rem;vertical-align:middle;margin-right:0.4rem">code</span> Git Dashboard</h2>
+          <span class="git-connection-indicator" id="gitDashConnectionIndicator"></span>
+        </div>
+        <div class="view-header-right">
+          <span class="git-repo-url-badge" id="gitRepoUrlBadge" style="display:none"></span>
+          <button class="btn btn-secondary btn-sm" id="syncGitBtn" style="display:inline-flex; align-items:center; gap:0.25rem; background:rgba(255,255,255,0.03); margin-right:0.5rem;"><span class="material-symbols-rounded" style="font-size:1rem">sync</span> Sync Remote</button>
+          <button class="btn btn-secondary btn-sm" id="backupWorkspacesBtn" style="display:inline-flex; align-items:center; gap:0.25rem; background:rgba(255,255,255,0.03); margin-right:0.5rem;"><span class="material-symbols-rounded" style="font-size:1rem">backup</span> Backup Workspaces</button>
+          <button class="btn btn-secondary btn-sm" id="refreshGitBtn"><span class="material-symbols-rounded" style="font-size:1rem">refresh</span> Refresh</button>
+        </div>
+      </div>
+
+      <!-- Git Loading State -->
+      <div class="git-loading" id="gitLoading" style="display:none">
+        <div class="git-loading-bar"></div>
+        <p class="git-loading-text">Connecting to Git Agent…</p>
+      </div>
+
+      <!-- Git Not Configured State -->
+      <div class="git-not-configured" id="gitNotConfigured" style="display:none">
+        <div class="git-empty-hero">
+          <div class="git-empty-icon-wrap">
+            <span class="material-symbols-rounded">code_off</span>
+          </div>
+          <h3>Git Integration Not Configured</h3>
+          <p>Connect this board to a Git Agent server to enable automatic branch creation, commit history visualization, and working tree monitoring.</p>
+          <div class="git-empty-steps">
+            <div class="git-empty-step"><span class="git-step-num">1</span><span>Open <strong>Project Settings</strong></span></div>
+            <div class="git-empty-step"><span class="git-step-num">2</span><span>Enter your Git Server URL</span></div>
+            <div class="git-empty-step"><span class="git-step-num">3</span><span>Set the repository path</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Git Error State -->
+      <div class="git-error-state" id="gitErrorState" style="display:none">
+        <div class="git-empty-hero git-empty-error">
+          <div class="git-empty-icon-wrap error">
+            <span class="material-symbols-rounded">error_outline</span>
+          </div>
+          <h3>Connection Failed</h3>
+          <p id="gitErrorMessage">Unable to reach the Git Agent server.</p>
+          <button class="btn btn-secondary btn-sm" onclick="loadGitDashboard()"><span class="material-symbols-rounded" style="font-size:1rem">refresh</span> Try Again</button>
+        </div>
+      </div>
+
+      <!-- Git Dashboard Content -->
+      <div class="git-dashboard" id="gitDashboard" style="display:none">
+        <!-- Repo Status Bar -->
+        <div class="git-status-bar" id="gitStatusBar">
+          <div class="git-status-item">
+            <div class="git-status-icon-bg branch"><span class="material-symbols-rounded">account_tree</span></div>
+            <div class="git-status-info">
+              <span class="git-status-label">Current Branch</span>
+              <span class="git-status-value" id="gitCurrentBranch">—</span>
+            </div>
+          </div>
+          <div class="git-status-item">
+            <div class="git-status-icon-bg tree"><span class="material-symbols-rounded">check_circle</span></div>
+            <div class="git-status-info">
+              <span class="git-status-label">Working Tree</span>
+              <span class="git-status-value" id="gitWorkingTree">—</span>
+            </div>
+          </div>
+          <div class="git-status-item">
+            <div class="git-status-icon-bg count"><span class="material-symbols-rounded">alt_route</span></div>
+            <div class="git-status-info">
+              <span class="git-status-label">Branches</span>
+              <span class="git-status-value" id="gitBranchCount">—</span>
+            </div>
+          </div>
+          <div class="git-status-item">
+            <div class="git-status-icon-bg commit"><span class="material-symbols-rounded">commit</span></div>
+            <div class="git-status-info">
+              <span class="git-status-label">Latest Commit</span>
+              <span class="git-status-value" id="gitLatestCommit">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Git Actions Control Panel -->
+        <div class="git-actions-panel" style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:1.25rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:1.5rem; box-shadow:var(--shadow-md);">
+          <div style="display:flex; flex-direction:column; gap:0.25rem;">
+            <h4 style="margin:0; font-size:1.05rem; font-weight:700; color:var(--text-primary);">Release & Deployment Control</h4>
+            <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">Manage version releases by promoting 'develop' to 'main' and syncing to production.</p>
+          </div>
+          <div style="display:flex; gap:0.75rem;">
+            <button class="btn btn-secondary btn-sm" id="promoteDevelopBtn" style="display:flex; align-items:center; gap:0.25rem; background:rgba(99, 102, 241, 0.1); color:var(--accent-indigo); border:1px solid rgba(99, 102, 241, 0.2);">
+              <span class="material-symbols-rounded" style="font-size:1.1rem">upgrade</span> Promote Develop
+            </button>
+            <button class="btn btn-primary btn-sm" id="deployProductionBtn" style="display:flex; align-items:center; gap:0.25rem; background:var(--gradient-brand);">
+              <span class="material-symbols-rounded" style="font-size:1.1rem">rocket_launch</span> Deploy to Production
+            </button>
+          </div>
+        </div>
+
+        <!-- File Changes -->
+        <div class="git-section git-changes-card" id="gitChangesSection" style="display:none">
+          <div class="git-section-header">
+            <h3><span class="material-symbols-rounded">edit_note</span> Working Tree Changes</h3>
+            <span class="git-changes-count" id="gitChangesCount">0</span>
+          </div>
+          <div class="git-changes-list" id="gitChangesList"></div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="git-split">
+          <!-- Branches -->
+          <div class="git-panel">
+            <div class="git-panel-header">
+              <h3><span class="material-symbols-rounded">alt_route</span> Branches</h3>
+              <button class="btn btn-secondary btn-sm" id="createBranchDashBtn" style="padding: 0.25rem 0.6rem; font-size: 0.72rem; gap: 0.2rem;">
+                <span class="material-symbols-rounded" style="font-size:0.95rem">add</span> New
+              </button>
+            </div>
+            
+            <!-- Create Branch Form -->
+            <div class="git-create-branch-inline" id="gitCreateBranchInline" style="display:none; margin-bottom: 1rem; padding: 0.75rem; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-medium); border-radius: var(--radius-sm);">
+              <div class="form-group" style="margin-bottom: 0.5rem;">
+                <label for="gitNewBranchInput" style="font-size: 0.65rem; margin-bottom: 0.35rem;">Branch Name</label>
+                <input type="text" id="gitNewBranchInput" placeholder="dev/feature-name" style="padding: 0.45rem 0.75rem; font-size: 0.8rem; font-family: var(--font-mono);" />
+              </div>
+              <div style="display: flex; gap: 0.4rem; justify-content: flex-end;">
+                <button class="btn btn-secondary btn-sm" id="gitCancelBranchBtn" style="padding: 0.25rem 0.5rem; font-size: 0.7rem;">Cancel</button>
+                <button class="btn btn-primary btn-sm" id="gitSubmitBranchBtn" style="padding: 0.25rem 0.6rem; font-size: 0.7rem;">Create</button>
+              </div>
+            </div>
+
+            <div class="git-branches-list" id="gitBranchesList"></div>
+
+            <hr style="border:0; border-top:1px solid var(--border-subtle); margin:1.5rem 0;" />
+
+            <!-- Git Tags & Release Backups inside Branches Panel -->
+            <div class="git-tags-panel-wrap">
+              <h4 style="margin:0 0 1.25rem 0; font-size:1.1rem; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:0.4rem;">
+                <span class="material-symbols-rounded" style="color:var(--accent-indigo)">bookmark</span> Release Tags & Backups
+              </h4>
+              <div class="git-tags-list" id="gitDashTagsList" style="display:flex; flex-direction:column; gap:0.5rem; max-height:220px; overflow-y:auto; padding-right:0.25rem;">
+                <p style="color:var(--text-muted); font-size:0.8rem; margin:0;">No release version tags configured.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Commit Log -->
+          <div class="git-panel git-panel-wide">
+            <div class="git-panel-header">
+              <h3><span class="material-symbols-rounded">history</span> Commit History</h3>
+              <span class="git-commit-total" id="gitCommitTotal"></span>
+            </div>
+            <div class="git-commits-list" id="gitCommitsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDAR VIEW -->
+    <section class="calendar-view" id="calendarView">
+      <div class="view-header">
+        <div class="view-header-left">
+          <h2><span class="material-symbols-rounded" style="font-size:1.3rem;vertical-align:middle;margin-right:0.4rem">calendar_month</span> Project Calendar</h2>
+          <span class="board-ai-badge" style="background: rgba(var(--accent-indigo-rgb), 0.15); color: var(--accent-indigo)"><span class="material-symbols-rounded" style="font-size:1.1rem">event</span> Task & Project Timeline</span>
+        </div>
+        <div class="view-header-right">
+          <select id="calendarUserFilter" class="filter-select" style="margin-right:0.5rem; display:none">
+            <option value="">All Users</option>
+          </select>
+          <select id="calendarDivisionFilter" class="filter-select" style="margin-right:0.5rem">
+            <option value="">All Divisions</option>
+            <option value="erp">ERP</option>
+            <option value="infrastructure">Infrastructure</option>
+            <option value="application">Application Development</option>
+            <option value="ai">AI</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" id="calendarPrevBtn"><span class="material-symbols-rounded">chevron_left</span></button>
+          <h3 id="calendarMonthYear" style="margin:0 1rem;min-width:150px;text-align:center"></h3>
+          <button class="btn btn-secondary btn-sm" id="calendarNextBtn"><span class="material-symbols-rounded">chevron_right</span></button>
+          <button class="btn btn-primary btn-sm" id="calendarTodayBtn" style="margin-left:0.5rem">Today</button>
+        </div>
+      </div>
+      
+      <!-- Calendar Grid Wrapper -->
+      <div class="calendar-grid-container" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem;">
+        <div class="calendar-days-header" style="display:grid; grid-template-columns: repeat(7, 1fr); text-align:center; font-weight:600; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle); margin-bottom: 0.5rem;">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div class="calendar-days-grid" id="calendarDaysGrid" style="display:grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(100px, auto); gap: 1px; background: var(--border-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow:hidden;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TASK DETAIL PANEL -->
+  <div class="detail-overlay" id="detailOverlay"></div>
+  <aside class="detail-panel" id="detailPanel">
+    <div class="detail-panel-header">
+      <h2 id="detailTitle">Task Details</h2>
+      <div class="detail-panel-actions">
+        <button class="detail-action-btn" id="detailEditBtn" title="Edit"><span class="material-symbols-rounded">edit</span></button>
+        <button class="detail-action-btn" id="detailCloseBtn" title="Close"><span class="material-symbols-rounded">close</span></button>
+      </div>
+    </div>
+    <div class="detail-panel-body">
+      <div class="detail-section">
+        <div class="detail-meta-grid">
+          <div class="detail-meta-item"><span class="detail-meta-label">Status</span><span class="detail-meta-value" id="detailStatus"></span></div>
+          <div class="detail-meta-item"><span class="detail-meta-label">Priority</span><span class="detail-meta-value" id="detailPriority"></span></div>
+          <div class="detail-meta-item"><span class="detail-meta-label">Assignee</span><span class="detail-meta-value" id="detailAssignee"></span></div>
+          <div class="detail-meta-item"><span class="detail-meta-label">Due Date</span><span class="detail-meta-value" id="detailDueDate"></span></div>
+          <div class="detail-meta-item"><span class="detail-meta-label">Created by</span><span class="detail-meta-value" id="detailCreatedBy"></span></div>
+          <div class="detail-meta-item"><span class="detail-meta-label">Updated</span><span class="detail-meta-value" id="detailUpdated"></span></div>
+        </div>
+        <!-- Verification Badge -->
+        <div class="verification-badge-area" id="verificationBadgeArea" style="display:none"></div>
+        <!-- Git Branch Info -->
+        <div class="git-branch-area" id="gitBranchArea" style="display:none">
+          <div class="git-branch-info">
+            <span class="material-symbols-rounded git-branch-icon">code</span>
+            <span class="git-branch-name" id="detailGitBranch"></span>
+            <button class="git-copy-btn" id="copyBranchBtn" title="Copy branch name"><span class="material-symbols-rounded">content_copy</span></button>
+          </div>
+          <div class="git-branch-status-badge" id="gitBranchStatusBadge"></div>
+          <div class="git-branch-error" id="gitBranchError" style="display:none"></div>
+          <button class="btn btn-secondary btn-sm" id="retryGitBranchBtn" style="display:none"><span class="material-symbols-rounded" style="font-size:1rem">refresh</span> Retry Branch Creation</button>
+        </div>
+        <!-- Admin verification actions -->
+        <div class="verification-actions" id="verificationActions" style="display:none">
+          <button class="btn btn-success btn-sm" id="verifyTaskBtn"><span class="material-symbols-rounded" style="font-size:1rem">verified</span> Verify Task</button>
+          <button class="btn btn-warning btn-sm" id="sendBackTaskBtn"><span class="material-symbols-rounded" style="font-size:1rem">undo</span> Send Back</button>
+        </div>
+      </div>
+      <div class="detail-section"><h3 class="detail-section-title"><span class="material-symbols-rounded">description</span> Description</h3><div class="detail-description" id="detailDescription">No description provided.</div></div>
+      <div class="detail-section">
+        <h3 class="detail-section-title"><span class="material-symbols-rounded">checklist</span> Checklist <span class="subtask-progress" id="subtaskProgress">0/0</span></h3>
+        <div class="subtask-progress-bar-wrapper" id="subtaskProgressBarWrapper" style="display:none"><div class="subtask-progress-bar"><div class="subtask-progress-fill" id="subtaskProgressFill"></div></div></div>
+        <div class="subtask-list" id="subtaskList"></div>
+        <div class="subtask-add"><input type="text" id="subtaskInput" placeholder="Add a checklist item..." /><button class="btn btn-sm btn-secondary" id="addSubtaskBtn"><span class="material-symbols-rounded" style="font-size:0.9rem">add</span></button></div>
+      </div>
+      <div class="detail-section">
+        <h3 class="detail-section-title"><span class="material-symbols-rounded">sticky_note_2</span> Notes <span class="notes-count" id="notesCount">0</span></h3>
+        <div class="notes-list" id="notesList"></div>
+        <div class="note-composer"><textarea id="noteInput" placeholder="Write a note..." rows="2"></textarea><button class="btn btn-primary btn-sm" id="addNoteBtn"><span class="material-symbols-rounded" style="font-size:1rem">send</span> Add Note</button></div>
+      </div>
+      <div class="detail-section"><h3 class="detail-section-title"><span class="material-symbols-rounded">timeline</span> Activity Timeline</h3><div class="detail-timeline" id="detailTimeline"></div></div>
+    </div>
+  </aside>
+
+  <!-- TASK MODAL -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal modal-task">
+      <h2 id="modalTitle">New Task</h2>
+      <form id="taskForm" autocomplete="off">
+        <input type="hidden" id="taskId" />
+        <div class="form-group"><label for="taskTitleInput">Title</label><input type="text" id="taskTitleInput" placeholder="What needs to be done?" required /></div>
+        <div class="form-group"><label for="taskDescInput">Description</label><textarea id="taskDescInput" placeholder="Add details..." rows="4"></textarea></div>
+        <div class="form-row">
+          <div class="form-group form-half"><label for="taskStatusInput">Status</label><select id="taskStatusInput"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="done">Done</option></select></div>
+          <div class="form-group form-half"><label for="taskPriorityInput">Priority</label><select id="taskPriorityInput"><option value="low">🟢 Low</option><option value="medium" selected>🟡 Medium</option><option value="high">🟠 High</option><option value="critical">🔴 Critical</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group form-half" id="assigneeGroup"><label for="taskAssigneeInput">Primary Assignee</label><select id="taskAssigneeInput"><option value="">Unassigned</option></select></div>
+          <div class="form-group form-half" id="secondaryAssigneeGroup"><label for="taskSecondaryAssigneeInput">Secondary Assignee</label><select id="taskSecondaryAssigneeInput"><option value="">None</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group form-full"><label for="taskDueDateInput">Due Date</label><input type="date" id="taskDueDateInput" style="width:100%" /></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOARD MODAL -->
+  <div class="modal-overlay" id="boardModal">
+    <div class="modal">
+      <h2 id="boardModalTitle">New Board</h2>
+      <form id="boardForm" autocomplete="off">
+        <input type="hidden" id="boardFormId" />
+        <div class="form-group"><label for="boardNameInput">Project Name</label><input type="text" id="boardNameInput" placeholder="e.g. Mobile App Redesign" required /></div>
+        <div class="form-group"><label for="boardDescInput">Description</label><textarea id="boardDescInput" placeholder="What is this project about?" rows="3"></textarea></div>
+        <div class="form-row">
+          <div class="form-group form-half"><label for="boardStartDate">Planned Start</label><input type="date" id="boardStartDate" /></div>
+          <div class="form-group form-half"><label for="boardEndDate">Planned End</label><input type="date" id="boardEndDate" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group form-half">
+            <label for="boardDivisionSelect">Division</label>
+            <select id="boardDivisionSelect" style="width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.9rem; font-family: inherit; margin-top: 0.25rem;">
+              <option value="">Select Division...</option>
+              <option value="erp">ERP</option>
+              <option value="infrastructure">Infrastructure</option>
+              <option value="application">Application Development</option>
+              <option value="ai">AI</option>
+            </select>
+          </div>
+          <div class="form-group form-half">
+            <label for="boardSecondaryOwnerSelect">Secondary Owner</label>
+            <select id="boardSecondaryOwnerSelect" style="width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.9rem; font-family: inherit; margin-top: 0.25rem;">
+              <option value="">None</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" id="delaySectionRow">
+          <div class="form-group form-half">
+            <label for="boardExtendedEndDate">Extended End Date</label>
+            <input type="date" id="boardExtendedEndDate" />
+          </div>
+          <div class="form-group form-half">
+            <label for="boardDelayReasonSelect">Delay Reason</label>
+            <select id="boardDelayReasonSelect" style="width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.9rem; font-family: inherit; margin-top: 0.25rem;">
+              <option value="">Not Delayed</option>
+              <option value="developer_delay">Developer Delay</option>
+              <option value="non_developer_delay">Non-Developer Delay</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="boardTypeSelect">Project Type</label>
+          <select id="boardTypeSelect" style="width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.9rem; font-family: inherit; margin-top: 0.25rem;">
+            <option value="official">Official (Requires approvals, Admin presence, Git support)</option>
+            <option value="personal">Personal (No approvals required, Admin absent, Git integration disabled)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>AI Report Generation</label><div class="toggle-row"><label class="toggle-switch"><input type="checkbox" id="boardAiToggle" checked /><span class="toggle-slider"></span></label><span class="toggle-label" id="boardAiToggleLabel">Enabled</span></div></div>
+        <div class="form-group" id="reportTimeGroup"><label for="boardReportTimeInput">Auto-Generate At</label><input type="time" id="boardReportTimeInput" value="23:30" /><p class="form-hint">Daily report generated at this time</p></div>
+        <div class="form-group git-settings-section">
+          <label><span class="material-symbols-rounded" style="font-size:1rem;vertical-align:middle;margin-right:0.3rem">code</span> Git Integration</label>
+          <p class="form-hint" style="margin-top:0;margin-bottom:0.75rem">Connect this board to a Git Agent server for automatic branch creation</p>
+          <div class="form-row">
+            <div class="form-group form-half"><label for="boardGitUrl">Git Server URL</label><input type="text" id="boardGitUrl" placeholder="e.g. http://localhost:4000" /></div>
+            <div class="form-group form-half"><label for="boardRepoPath">Repository Path</label><input type="text" id="boardRepoPath" placeholder="e.g. C:/projects/my-repo" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group form-half"><label for="boardProductionServerUrl">Production Server URL</label><input type="text" id="boardProductionServerUrl" placeholder="e.g. http://production:3000" /></div>
+            <div class="form-group form-half"><label for="boardProductionRepoPath">Production Repository Path</label><input type="text" id="boardProductionRepoPath" placeholder="e.g. C:/projects/prod-repo" /></div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="testGitConnectionBtn"><span class="material-symbols-rounded" style="font-size:1rem">lan</span> Test Connection</button>
+          <span class="git-connection-status" id="gitConnectionStatus"></span>
+        </div>
+        <div class="form-group">
+          <label>Team Members</label>
+          <p class="form-hint" style="margin-top:0;margin-bottom:0.75rem">Select board members</p>
+          <div class="custom-select-wrapper" id="boardMemberWrapper">
+            <div class="custom-select-trigger" id="boardMemberTrigger">
+              <span id="boardMemberLabel">Select members...</span>
+              <span class="material-symbols-rounded">expand_more</span>
+            </div>
+            <div class="custom-select-dropdown" id="boardMemberDropdown"></div>
+          </div>
+          <div class="selected-members-display" id="selectedMembersDisplay"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelBoardModalBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="deleteBoardBtn" style="display:none">Delete Board</button>
+          <button type="submit" class="btn btn-primary" id="saveBoardBtn">Create Board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTE EDIT MODAL -->
+  <div class="modal-overlay" id="noteEditModal">
+    <div class="modal" style="max-width:480px">
+      <h2>Edit Note</h2>
+      <form id="noteEditForm" autocomplete="off">
+        <input type="hidden" id="noteEditId" />
+        <div class="form-group"><label for="noteEditContent">Note Content</label><textarea id="noteEditContent" rows="4" required></textarea></div>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" id="cancelNoteEditBtn">Cancel</button><button type="submit" class="btn btn-primary">Save Note</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SEND BACK MODAL -->
+  <div class="modal-overlay" id="sendBackModal">
+    <div class="modal" style="max-width:480px">
+      <h2>Send Task Back</h2>
+      <form id="sendBackForm" autocomplete="off">
+        <div class="form-group"><label for="sendBackComments">Comments / Reason</label><textarea id="sendBackComments" rows="4" placeholder="Explain what needs to be revised..." required></textarea></div>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" id="cancelSendBack">Cancel</button><button type="submit" class="btn btn-warning">Send Back</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GLOBAL SEARCH MODAL -->
+  <div class="modal-overlay" id="globalSearchModal">
+    <div class="modal" style="max-width:600px">
+      <div class="global-search-input-wrap"><span class="material-symbols-rounded">search</span><input type="text" id="globalSearchInput" placeholder="Search tasks, boards, users..." autofocus /></div>
+      <div class="global-search-results" id="globalSearchResults"></div>
+    </div>
+  </div>
+
+  <!-- GIT TAG MODAL -->
+  <div class="modal-overlay" id="gitTagModal" style="display:none">
+    <div class="modal" style="max-width:400px">
+      <h2>Promote & Release Version</h2>
+      <form id="gitTagForm" autocomplete="off">
+        <div class="form-group">
+          <label for="gitTagInput">Version Release Tag (Optional)</label>
+          <input type="text" id="gitTagInput" placeholder="e.g. v1.0.0 or release-v1" style="width:100%; padding:0.6rem; border-radius:var(--radius-sm); border:1px solid var(--border-medium); background:rgba(255,255,255,0.02); color:white;" />
+          <small style="color:var(--text-muted); display:block; margin-top:0.4rem;">Enter a tag name to version control this production release.</small>
+        </div>
+        <div class="modal-actions" style="margin-top:1.5rem">
+          <button type="button" class="btn btn-secondary" id="cancelGitTagBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirmGitTagBtn">Confirm Release</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TIMELINE POPUP MODAL -->
+  <div class="modal-overlay" id="timelineModal" style="display:none">
+    <div class="modal" style="max-width:900px; width:95%;">
+      <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2 style="margin:0; font-size:1.4rem;">Project Timeline</h2>
+        <button type="button" class="modal-close" id="closeTimelineBtn" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="modal-body" style="padding:0.5rem 0;">
+        <div id="popupTimelineChart" style="height:320px; width:100%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIT DIFF VISUALIZER MODAL -->
+  <div class="modal-overlay" id="gitDiffModal">
+    <div class="modal" style="max-width:850px; width:95%; background:rgba(18,26,47,0.95); border:1px solid rgba(99,102,241,0.3); border-radius:var(--radius-lg); box-shadow:0 0 40px rgba(0,0,0,0.5); backdrop-filter:blur(25px);">
+      <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:1rem; margin-bottom:1rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span class="material-symbols-rounded" style="color:var(--accent-indigo)">difference</span>
+          <h2 style="margin:0; font-size:1.4rem; font-weight:800; font-family:'Sora',sans-serif;" id="gitDiffModalTitle">Git Difference Visualizer</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeGitDiffBtn" style="background:none; border:none; color:var(--text-muted); cursor:pointer;"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="modal-body" style="padding:0.5rem 0;">
+        <div id="gitDiffContainer" style="max-height:480px; overflow-y:auto; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.05); border-radius:var(--radius-md); padding:1.25rem; font-family:'JetBrains Mono', monospace; font-size:0.85rem; line-height:1.6; color:#fff; white-space:pre-wrap;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-User Report Modal -->
+  <div class="user-report-overlay" id="userReportOverlay"></div>
+  <div class="user-report-panel" id="userReportPanel">
+    <div class="user-report-header">
+      <h2 id="userReportTitle">User Report</h2>
+      <button class="detail-action-btn" id="closeUserReport"><span class="material-symbols-rounded">close</span></button>
+    </div>
+    <div class="user-report-body" id="userReportBody"></div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- TTDI IT Department PDF Template -->
+  <!-- Wrapper is kept off-screen at rest. generateTTDIPDF() moves it to (0,0) at
+       opacity:1 behind a loading overlay for the html2canvas capture, then restores. -->
+  <div id="pdfWrapper" style="position: absolute; left: -9999px; top: 0; z-index: 0;
+       width: 794px; pointer-events: none;">
+    <div id="pdfTemplate" style="font-family: Arial, Helvetica, sans-serif; color: #111827;
+         background: #ffffff; padding: 44px 48px; width: 794px; box-sizing: border-box;">
+
+      <!--
+        HEADER — real <table> tags.
+        html2canvas does NOT reliably render display:table-cell on <div>s —
+        column boxes can vanish entirely. Native <table><tr><td> is always safe.
+      -->
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 0;">
+        <tr>
+          <td style="vertical-align: bottom; padding-bottom: 14px;">
+            <div style="font-size: 21px; font-weight: 900; color: #3730a3; letter-spacing: -0.3px; text-transform: uppercase; margin: 0 0 4px 0; line-height: 1.1;">TTDI IT DEPARTMENT</div>
+            <div style="font-size: 12px; color: #6b7280; font-weight: 500; letter-spacing: 0.02em;">Project Performance &amp; AI Analysis Report</div>
+          </td>
+          <!-- Fixed 220 px right cell — will NEVER overflow the page -->
+          <td style="vertical-align: bottom; text-align: right; width: 220px; padding-bottom: 14px;">
+            <div id="pdfDate" style="font-size: 13px; font-weight: 700; color: #111827; white-space: nowrap; margin-bottom: 3px;"></div>
+            <div id="pdfProject" style="font-size: 10px; color: #9ca3af; word-break: break-all; line-height: 1.45;"></div>
+          </td>
+        </tr>
+      </table>
+      <!-- Indigo rule below header -->
+      <div style="height: 3px; background: linear-gradient(90deg, #3730a3, #6366f1); margin-bottom: 28px; border-radius: 2px;"></div>
+
+      <!--
+        CONTENT — scoped styles for elements rendered by marked.parse().
+        Using a wrapping <style> tag so every markdown element gets consistent
+        professional typography without needing per-element inline styles.
+        html2canvas resolves <style> tags inside the captured element correctly.
+      -->
+      <style>
+        #pdfTemplateContent { font-size: 13px; line-height: 1.75; color: #1f2937; }
+
+        #pdfTemplateContent h1 {
+          font-size: 18px; font-weight: 800; color: #1e3a8a;
+          margin: 0 0 14px 0; padding-bottom: 8px;
+          border-bottom: 2px solid #e0e7ff; letter-spacing: -0.3px;
+        }
+        #pdfTemplateContent h2 {
+          font-size: 15px; font-weight: 700; color: #1e40af;
+          margin: 22px 0 10px 0; padding-bottom: 5px;
+          border-bottom: 1px solid #e5e7eb;
+        }
+        #pdfTemplateContent h3 {
+          font-size: 13px; font-weight: 700; color: #374151;
+          margin: 16px 0 7px 0; text-transform: uppercase;
+          letter-spacing: 0.06em;
+        }
+        #pdfTemplateContent p  { margin: 0 0 9px 0; }
+        #pdfTemplateContent ul, #pdfTemplateContent ol { padding-left: 20px; margin: 6px 0 10px 0; }
+        #pdfTemplateContent li { margin: 3px 0; }
+        #pdfTemplateContent strong { font-weight: 700; color: #111827; }
+        #pdfTemplateContent em    { font-style: italic; color: #6b7280; }
+        #pdfTemplateContent hr    { border: none; border-top: 1px solid #e5e7eb; margin: 18px 0; }
+        #pdfTemplateContent blockquote {
+          border-left: 3px solid #6366f1; padding: 8px 14px;
+          margin: 12px 0; color: #4b5563; font-style: italic;
+          background: #f5f3ff; border-radius: 0 4px 4px 0;
+        }
+        #pdfTemplateContent table {
+          width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12px;
+        }
+        #pdfTemplateContent th {
+          background: #eef2ff; padding: 8px 10px;
+          border: 1px solid #c7d2fe; font-weight: 700;
+          text-align: left; color: #3730a3; font-size: 11px;
+          text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        #pdfTemplateContent td {
+          padding: 7px 10px; border: 1px solid #e5e7eb; vertical-align: top;
+        }
+        #pdfTemplateContent tr:nth-child(even) td { background: #f9fafb; }
+        #pdfTemplateContent code {
+          background: #f3f4f6; padding: 1px 5px; border-radius: 3px;
+          font-family: 'Courier New', monospace; font-size: 11px; color: #374151;
+        }
+      </style>
+      <div id="pdfTemplateContent"></div>
+
+      <!-- Footer -->
+      <div style="margin-top: 44px; padding-top: 12px; border-top: 1px solid #e5e7eb;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr>
+            <td style="font-size: 9px; color: #d1d5db; letter-spacing: 0.05em; text-transform: uppercase;">CONFIDENTIAL</td>
+            <td style="font-size: 10px; color: #9ca3af; text-align: center;">Generated via Local AI · TTDI Project Management System</td>
+            <td style="font-size: 9px; color: #d1d5db; letter-spacing: 0.05em; text-transform: uppercase; text-align: right;">TTDI IT DEPT</td>
+          </tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
